@@ -116,7 +116,7 @@ resource "aws_glue_catalog_table" "t" {
 
     columns {
       name = "httprequest"
-      type = "struct<clientip:string,country:string,headers:array<struct<name:string,value:string>>,uri:string,args:string,httpversion:string,httpmethod:string,requestid:string>"
+      type = "struct<clientip:string,country:string,headers:array<struct<name:string,value:string>>,uri:string,args:string,httpversion:string,httpmethod:string,requestid:string,fragment:string,scheme:string,host:string>"
     }
 
     columns {
@@ -126,12 +126,12 @@ resource "aws_glue_catalog_table" "t" {
 
     columns {
       name = "captcharesponse"
-      type = "struct<responsecode:string,solvetimestamp:string,failureReason:string>"
+      type = "struct<responsecode:string,solvetimestamp:string,failurereason:string>"
     }
 
     columns {
       name = "challengeresponse"
-      type = "struct<responsecode:string,solvetimestamp:string,failureReason:string>"
+      type = "struct<responsecode:string,solvetimestamp:string,failurereason:string>"
     }
 
     columns {
@@ -152,6 +152,11 @@ resource "aws_glue_catalog_table" "t" {
     columns {
       name = "requestbodysizeinspectedbywaf"
       type = "int"
+    }
+
+    columns {
+      name = "ja4fingerprint"
+      type = "string"
     }
   }
 
