@@ -63,6 +63,16 @@ data "aws_iam_policy_document" "assume_role" {
       variable = "token.actions.githubusercontent.com:aud"
       values   = var.oidc_audience
     }
+
+    dynamic "condition" {
+      for_each = length(var.oidc_job_workflow_refs) > 0 ? [1] : []
+
+      content {
+        test     = "StringEquals"
+        variable = "token.actions.githubusercontent.com:job_workflow_ref"
+        values   = var.oidc_job_workflow_refs
+      }
+    }
   }
 }
 

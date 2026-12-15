@@ -14,6 +14,12 @@ variable "oidc_audience" {
   default     = ["sts.amazonaws.com"]
 }
 
+variable "oidc_job_workflow_refs" {
+  description = "StringEquals condition values for token.actions.githubusercontent.com:job_workflow_ref (e.g. \"owner/repo/.github/workflows/deploy.yml@refs/heads/main\"). No condition is added when empty."
+  type        = list(string)
+  default     = []
+}
+
 variable "name" {
   description = "IAM role name"
   type        = string
