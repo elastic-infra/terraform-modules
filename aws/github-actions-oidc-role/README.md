@@ -73,6 +73,7 @@ No modules.
 | <a name="input_name"></a> [name](#input\_name) | IAM role name | `string` | n/a | yes |
 | <a name="input_oidc_provider_arn"></a> [oidc\_provider\_arn](#input\_oidc\_provider\_arn) | ARN of the GitHub Actions OIDC provider (Federated principal identifier) | `string` | n/a | yes |
 | <a name="input_oidc_audience"></a> [oidc\_audience](#input\_oidc\_audience) | StringEquals condition values for token.actions.githubusercontent.com:aud | `list(string)` | <pre>[<br/>  "sts.amazonaws.com"<br/>]</pre> | no |
+| <a name="input_oidc_job_workflow_refs"></a> [oidc\_job\_workflow\_refs](#input\_oidc\_job\_workflow\_refs) | StringEquals condition values for token.actions.githubusercontent.com:job\_workflow\_ref (e.g. "owner/repo/.github/workflows/deploy.yml@refs/heads/main"). No condition is added when empty. | `list(string)` | `[]` | no |
 | <a name="input_permissions_boundary"></a> [permissions\_boundary](#input\_permissions\_boundary) | ARN of the policy to use for the permissions boundary of the role | `string` | `null` | no |
 | <a name="input_role_description"></a> [role\_description](#input\_role\_description) | IAM Role description | `string` | `""` | no |
 | <a name="input_role_inline_policies"></a> [role\_inline\_policies](#input\_role\_inline\_policies) | List of name and IAM policy document to attach to IAM role | <pre>list(object({<br/>    name   = string<br/>    policy = string<br/>  }))</pre> | `[]` | no |
