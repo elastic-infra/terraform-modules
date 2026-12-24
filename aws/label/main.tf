@@ -54,17 +54,14 @@ locals {
     environment         = var.environment == null ? var.context.environment : var.environment
     stage               = var.stage == null ? var.context.stage : var.stage
     name                = var.name == null ? var.context.name : var.name
-    attributes          = compact(distinct(concat(coalesce(var.context.attributes, []), coalesce(var.attributes, []))))
+    attributes          = compact(distinct(concat(var.context.attributes, coalesce(var.attributes, []))))
     delimiter           = var.delimiter == null ? var.context.delimiter : var.delimiter
-    label_order         = var.label_order == null ? var.context.label_order : var.label_order
+    label_order         = coalescelist(coalesce(var.label_order, var.context.label_order), ["namespace", "environment", "stage", "name", "attributes"])
     id_length_limit     = var.id_length_limit == null ? var.context.id_length_limit : var.id_length_limit
-    regex_replace_chars = var.regex_replace_chars == null ? var.context.regex_replace_chars : var.regex_replace_chars
-    label_value_case    = var.label_value_case == null ? var.context.label_value_case : var.label_value_case
+    regex_replace_chars = coalesce(var.regex_replace_chars, var.context.regex_replace_chars)
+    label_value_case    = coalesce(var.label_value_case, var.context.label_value_case)
     tags                = merge(var.context.tags, var.tags)
   }
-
-  delimiter       = local.context.delimiter == null ? "-" : local.context.delimiter
-  id_length_limit = local.context.id_length_limit == null ? 0 : local.context.id_length_limit
 
   labels = {
     for label, values in {
@@ -74,25 +71,25 @@ locals {
       stage       = [local.context.stage]
       name        = [local.context.name]
       attributes  = local.context.attributes
-      } : label => join(label == "attributes" ? local.delimiter : "", compact(distinct([
+      } : label => join(label == "attributes" ? local.context.delimiter : "", compact(distinct([
         for value in [
-          for v in values : v == null ? "" : replace(v, coalesce(local.context.regex_replace_chars, "/[^-a-zA-Z0-9]/"), "")
-        ] : { lower = lower(value), none = value }[coalesce(local.context.label_value_case, "lower")]
+          for v in values : v == null ? "" : replace(v, local.context.regex_replace_chars, "")
+        ] : { lower = lower(value), none = value }[local.context.label_value_case]
     ])))
   }
 
-  id_full = join(local.delimiter, compact([
-    for label in try(coalescelist(local.context.label_order), ["namespace", "environment", "stage", "name", "attributes"]) :
-    local.labels[label]
-  ]))
+  id_full = join(local.context.delimiter, compact([for label in local.context.label_order : local.labels[label]]))
 
   # When id_full is too long, replace its tail with the first 5 characters of its hash
-  id = local.id_length_limit == 0 || length(local.id_full) <= local.id_length_limit ? local.id_full : substr(join("", [
-    local.id_length_limit <= 5 + length(local.delimiter) ? "" : join("", [
-      trimsuffix(substr(local.id_full, 0, local.id_length_limit - 5 - length(local.delimiter)), local.delimiter),
-      local.delimiter,
+  id = local.context.id_length_limit == 0 || length(local.id_full) <= local.context.id_length_limit ? local.id_full : substr(join("", [
+    local.context.id_length_limit <= 5 + length(local.context.delimiter) ? "" : join("", [
+      trimsuffix(
+        substr(local.id_full, 0, local.context.id_length_limit - 5 - length(local.context.delimiter)),
+        local.context.delimiter,
+      ),
+      local.context.delimiter,
     ]),
     # The suffix keeps enough characters even if regex_replace_chars removes digits
-    replace("${md5(local.id_full)}qrstuvwxyz", coalesce(local.context.regex_replace_chars, "/[^-a-zA-Z0-9]/"), ""),
-  ]), 0, local.id_length_limit)
+    replace("${md5(local.id_full)}qrstuvwxyz", local.context.regex_replace_chars, ""),
+  ]), 0, local.context.id_length_limit)
 }
